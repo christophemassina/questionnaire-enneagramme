@@ -171,7 +171,6 @@ function upd(){
  P.push(p2.join(" "));
  P.push(vig?`Votre point de vigilance : ${vig.txt}. Côté moteur, pensez aussi à ceci : ${lc(t.v)}`:`Votre Big Five est équilibré, sans point extrême. Côté moteur, votre point de vigilance : ${lc(t.v)}`);
  P.push(`Pour progresser, appuyez-vous sur ce qui vous fait vraiment bouger : ${t.l}.`+(vig?` Par exemple : pour ${vig.txt}, préparez à l'avance comment vous utiliserez ce levier lors de la prochaine compétition.`:""));
- P.push(su.length?`Question à creuser en binôme : qu'est-ce qui explique que votre ${lst(su.map(r=>D[r.k].n.toLowerCase()))} ne corresponde pas à ce qu'on attendrait d'un ${ty} ?`:`Question à creuser en binôme : dans quelle situation récente avec vos athlètes ce profil s'est-il vu le plus clairement ?`);
  const story=`<div class="dim top story"><div class="dh"><strong>Ma synthèse · ${ty} ${t.n}</strong></div><div style="margin-top:10px">${P.map(x=>`<p>${x}</p>`).join("")}</div></div><h3 style="margin:26px 0 4px">Le détail</h3>`;
  out.innerHTML=story+`<div class="dim"><div class="dh"><strong>Mon moteur · ${ty} ${t.n}</strong></div><h4>Ce qui me pousse à agir</h4><p>${t.o[0].toUpperCase()+t.o.slice(1)}.</p><h4>Ma force d'entraîneur</h4><p>${t.s}</p></div>
 <div class="dim"><strong style="font-size:19px">Mon comportement, vu par le Big Five</strong>${rows.map(r=>`<h4>${D[r.k].n} : ${BL[r.b]} ${r.tag}</h4><p>${D[r.k][r.b][0].toUpperCase()+D[r.k][r.b].slice(1)}. ${r.txt}</p>`).join('')}</div>
