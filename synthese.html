@@ -62,6 +62,8 @@ button.main{background:var(--red);border-color:var(--red);color:#fff}button:focu
 textarea{width:100%;margin-top:8px;min-height:90px;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 ol{margin:6px 0 0;padding-left:22px}
 @media(max-width:600px){.pick{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{.hero,.actions,#msg,h2,.lead,.pick,#b5,.q,.dim:has(textarea#pE),.dim:has(textarea#pB),.bar{display:none!important}#resultats h2,#sum{display:block!important}.dim{break-inside:avoid}textarea{border:none}}
+.story p{margin:0 0 10px}.story p:last-child{margin:0}
 </style>
 </head>
 <body>
@@ -87,12 +89,14 @@ ol{margin:6px 0 0;padding-left:22px}
 <p class="lead">Pour chaque dimension, le niveau affiché dans votre test : plutôt bas, intermédiaire ou plutôt élevé.</p>
 <div id="b5"></div>
 
+<div class="actions" style="margin-top:28px"><button class="main" id="gen" type="button" style="font-size:19px;padding:14px 26px">Générer ma synthèse</button></div>
 <section class="res" id="resultats">
 <h2>Ma synthèse</h2>
 <p class="lead" id="sum">Complétez les deux parties ci-dessus : la synthèse s'affiche ici.</p>
 <div id="out"></div>
 <div class="actions">
 <button class="main" id="copy" type="button">Copier ma synthèse</button>
+<button id="print" type="button">Imprimer ou enregistrer en PDF</button>
 <button id="reset" type="button">Recommencer</button>
 </div>
 <p id="msg" aria-live="polite"></p>
@@ -125,7 +129,7 @@ let ty=null;const lv={};
 document.getElementById('types').innerHTML=Object.keys(T).map(k=>`<label><input type="radio" name="ty" value="${k}"><span><b>${k} · ${T[k].n}</b><small>${T[k].o}</small></span></label>`).join('');
 document.getElementById('b5').innerHTML=Object.keys(D).map(k=>`<div class="q" role="radiogroup" aria-labelledby="d${k}"><p id="d${k}">${D[k].n}</p><div class="pick three">${["L","M","H"].map(b=>`<label><input type="radio" name="b${k}" value="${b}"><span>${BL[b]}</span></label>`).join('')}</div></div>`).join('');
 document.addEventListener('change',e=>{const t=e.target;if(t.name==="ty"){ty=+t.value;}else if(t.name&&t.name[0]==="b")lv[t.name.slice(1)]=t.value;else return;upd()});
-let close=[];
+let close=[],gen=false;
 const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const setR=(name,val)=>{const i=document.querySelector(`input[name="${name}"][value="${val}"]`);if(i)i.checked=true};
 document.getElementById('pE').addEventListener('input',e=>{const t=e.target.value,ok=document.getElementById('okE');
@@ -144,6 +148,7 @@ function upd(){
  const out=document.getElementById('out'),sum=document.getElementById('sum');
  const miss=Object.keys(D).filter(k=>!lv[k]).length+(ty?0:1);
  if(miss){sum.textContent=`Encore ${miss} élément(s) à renseigner : la synthèse s'affiche ici.`;out.innerHTML="";syn="";return}
+ if(!gen){sum.textContent="Tout est prêt : appuyez sur « Générer ma synthèse ».";out.innerHTML="";syn="";return}
  const t=T[ty];
  const rows=Object.keys(D).map(k=>{const b=lv[k],ex=t.x[k];let tag,txt;
   if(ex&&ex===b){tag='<span class="tag t-ok">Confirme</span>';txt=`Attendu chez un ${ty}. Ici, ce comportement sert votre moteur : ${t.o}.`}
@@ -154,20 +159,36 @@ function upd(){
  const vk=ORDER.map(s=>s.split(':')).find(([k,b])=>lv[k]===b);
  const vig=vk?{k:vk[0],txt:D[vk[0]]["v"+vk[1]]}:null;
  sum.textContent=surp?(conf?`Vos deux grilles se rejoignent sur ${conf} point${conf>1?'s':''} et vous surprennent sur ${surp} : de bonnes questions pour l'échange.`:`Vos deux grilles vous surprennent sur ${surp} point${surp>1?'s':''} : de bonnes questions pour l'échange.`):`Vos deux grilles vont dans le même sens : le Big Five confirme votre hypothèse ennéagramme.`;
- out.innerHTML=`<div class="dim top"><div class="dh"><strong>Mon moteur · ${ty} ${t.n}</strong></div><h4>Ce qui me pousse à agir</h4><p>${t.o[0].toUpperCase()+t.o.slice(1)}.</p><h4>Ma force d'entraîneur</h4><p>${t.s}</p></div>
+ const lc=x=>x[0].toLowerCase()+x.slice(1),BF={L:"plutôt basse",M:"intermédiaire",H:"plutôt élevée"};
+ const lst=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" et "+a[a.length-1];
+ const ok=rows.filter(r=>r.tag.includes('t-ok')),su=rows.filter(r=>r.tag.includes('t-q')),fr=rows.filter(r=>r.tag.includes('t-f'));
+ const P=[];
+ P.push(`Votre ennéatype est le ${ty}, ${t.n}. Ce qui vous pousse à agir, c'est ${t.o}. Comme entraîneur, cela se voit dans votre force : ${lc(t.s)}`);
+ let p2=[];
+ if(ok.length)p2.push(`Votre Big Five confirme ce moteur : ${lst(ok.map(r=>`votre ${D[r.k].n.toLowerCase()} est ${BF[r.b]} (${D[r.k][r.b]})`))}.`);
+ su.forEach(r=>{const cl=close.filter(c=>T[c].x[r.k]===r.b);p2.push(`Un point vous distingue d'un ${ty} « classique » : votre ${D[r.k].n.toLowerCase()} est ${BF[r.b]} (${D[r.k][r.b]}).`+(cl.length?` Cela vous rapproche de votre type proche ${cl[0]}, ${T[cl[0]].n}.`:""))});
+ if(fr.length)p2.push(`Ce qui vous est propre : ${lst(fr.map(r=>`une ${D[r.k].n.toLowerCase()} ${BF[r.b]} (${D[r.k][r.b]})`))}.`);
+ P.push(p2.join(" "));
+ P.push(vig?`Votre point de vigilance : ${vig.txt}. Côté moteur, pensez aussi à ceci : ${lc(t.v)}`:`Votre Big Five est équilibré, sans point extrême. Côté moteur, votre point de vigilance : ${lc(t.v)}`);
+ P.push(`Pour progresser, appuyez-vous sur ce qui vous fait vraiment bouger : ${t.l}.`+(vig?` Par exemple : pour ${vig.txt}, préparez à l'avance comment vous utiliserez ce levier lors de la prochaine compétition.`:""));
+ P.push(su.length?`Question à creuser en binôme : qu'est-ce qui explique que votre ${lst(su.map(r=>D[r.k].n.toLowerCase()))} ne corresponde pas à ce qu'on attendrait d'un ${ty} ?`:`Question à creuser en binôme : dans quelle situation récente avec vos athlètes ce profil s'est-il vu le plus clairement ?`);
+ const story=`<div class="dim top story"><div class="dh"><strong>Ma synthèse · ${ty} ${t.n}</strong></div><div style="margin-top:10px">${P.map(x=>`<p>${x}</p>`).join("")}</div></div><h3 style="margin:26px 0 4px">Le détail</h3>`;
+ out.innerHTML=story+`<div class="dim"><div class="dh"><strong>Mon moteur · ${ty} ${t.n}</strong></div><h4>Ce qui me pousse à agir</h4><p>${t.o[0].toUpperCase()+t.o.slice(1)}.</p><h4>Ma force d'entraîneur</h4><p>${t.s}</p></div>
 <div class="dim"><strong style="font-size:19px">Mon comportement, vu par le Big Five</strong>${rows.map(r=>`<h4>${D[r.k].n} : ${BL[r.b]} ${r.tag}</h4><p>${D[r.k][r.b][0].toUpperCase()+D[r.k][r.b].slice(1)}. ${r.txt}</p>`).join('')}</div>
 <div class="dim"><strong style="font-size:19px">Mon point de vigilance</strong><p style="margin-top:6px">${vig?`Côté comportement (${D[vig.k].n.toLowerCase()}) : ${vig.txt}.`:"Pas de point extrême dans votre Big Five : votre profil est équilibré."}</p><p style="margin-top:6px">Côté moteur : ${t.v[0].toLowerCase()+t.v.slice(1)}</p></div>
 <div class="dim"><strong style="font-size:19px">Mon levier</strong><p style="margin-top:6px">Ce qui vous aide vraiment à bouger : ${t.l}.</p></div>
 <div class="dim"><strong style="font-size:19px">Mon action</strong><p style="margin-top:6px">Proposition : ${vig?`pour ${vig.txt}, je m'appuie sur ${t.l}.`:`je m'appuie sur ${t.l} pour garder mon équilibre en compétition.`}</p><h4>À vous de la reformuler, avec une situation précise</h4><textarea id="act" aria-label="Mon action" placeholder="Lors de la prochaine compétition, je…"></textarea></div>
 <div class="dim"><strong style="font-size:19px">En binôme (10 minutes)</strong><ol><li>Qu'est-ce qui se confirme entre tes deux résultats ?</li><li>Qu'est-ce qui te surprend ?</li><li>Quelle action concrète en tires-tu pour ton coaching ?</li></ol><p style="margin-top:6px;color:var(--muted)">Celui qui écoute questionne, sans interpréter à la place de l'autre.</p></div>`;
- syn=[`Ma synthèse : ennéagramme et Big Five`,`Moteur : ${ty} ${t.n} (${t.o})`].concat(rows.map(r=>`${D[r.k].n} : ${BL[r.b]} (${r.tag.replace(/<[^>]+>/g,'')})`)).concat([vig?`Vigilance : ${vig.txt}`:"",`Levier : ${t.l}`]).filter(Boolean).join("\n");
+ syn=["Ma synthèse : ennéagramme et Big Five",`${ty} · ${t.n}`,""].concat(P.map(x=>x.replace(/<[^>]+>/g,""))).join("\n\n");
 }
+document.getElementById('gen').addEventListener('click',()=>{gen=true;upd();if(syn)document.getElementById('resultats').scrollIntoView({behavior:'smooth'});else document.getElementById('sum').scrollIntoView({behavior:'smooth'})});
+document.getElementById('print').addEventListener('click',()=>{if(syn)print()});
 const msg=document.getElementById('msg');
 document.getElementById('copy').addEventListener('click',async()=>{
  if(!syn){msg.textContent="Complétez d'abord les deux parties.";return}
  const a=document.getElementById('act');const txt=syn+(a&&a.value.trim()?"\nMon action : "+a.value.trim():"");
  try{await navigator.clipboard.writeText(txt);msg.textContent="Synthèse copiée : vous pouvez la coller dans un message ou un document."}catch(e){msg.textContent="La copie n'est pas disponible ici : notez votre synthèse à la main."}});
-document.getElementById('reset').addEventListener('click',()=>{document.querySelectorAll('input').forEach(i=>i.checked=false);document.querySelectorAll('#pE,#pB').forEach(a=>a.value='');close=[];['okE','okB'].forEach(i=>{const o=document.getElementById(i);o.textContent='En attente.';o.style.color=''});ty=null;for(const k in lv)delete lv[k];msg.textContent="";upd();scrollTo(0,0)});
+document.getElementById('reset').addEventListener('click',()=>{document.querySelectorAll('input').forEach(i=>i.checked=false);document.querySelectorAll('#pE,#pB').forEach(a=>a.value='');close=[];['okE','okB'].forEach(i=>{const o=document.getElementById(i);o.textContent='En attente.';o.style.color=''});ty=null;gen=false;for(const k in lv)delete lv[k];msg.textContent="";upd();scrollTo(0,0)});
 upd();
 }
 </script>
