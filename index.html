@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon profil ennéagramme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clair, bienveillant, comme un carnet d'entraînement
+   IDEA: la fiche de suivi qu'un entraîneur remplit avec son athlète
+   PICTURE: le questionnaire lui-même, puis le profil en cinq jauges
+   COLOUR and TYPE: encre marine, rouge, vert d'eau, or ; Source Serif + Source Sans
+   LAYOUT: une colonne calme, progression collante, résultats en jauges larges */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121c27);--card:light-dark(#eef2f6,#1b2a3a);--ink:light-dark(#1b2a3a,#eef2f6);
+--muted:light-dark(#5b6b7c,#a9b6c4);--line:light-dark(#d7dfe7,#2c3e52);--red:#d62839;--teal:#2a9d8f;--gold:#e9c46a;--blue:#457b9d;--orange:#f4a261}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(24px,3.4vw,32px);margin-top:8px}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 20px}
+.hero{background:#1b2a3a;color:#eef2f6;border-radius:18px;padding:clamp(20px,4vw,36px);position:relative;overflow:hidden}
+.hero .lead{color:#c9d4df}.hero svg{position:absolute;right:-30px;top:-30px;width:220px;height:220px;opacity:.9}
+.hero>*{position:relative}.who{font-weight:700;color:var(--gold);margin:0 0 6px;font-size:15px}
+.info{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px;color:#c9d4df;margin-top:6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line);margin:22px 0 8px}
+.track{height:10px;border-radius:6px;background:var(--card);overflow:hidden}.track i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.bar p{margin:0 0 6px;font-weight:600;font-size:15px}
+.q{padding:18px 0;border-bottom:1px solid var(--line)}
+.q p{margin:0 0 10px;font-weight:600}.q p span{color:var(--muted);font-weight:400;margin-right:6px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale label{cursor:pointer}.scale input{position:absolute;opacity:0;width:1px;height:1px}
+.scale span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.2;background:var(--bg)}
+.scale input:checked+span{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.scale input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.res{margin-top:36px}.dim{background:var(--card);border-radius:14px;padding:18px 20px;margin:12px 0}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.dh strong{font-size:19px}.top{background:#1b2a3a;color:#eef2f6}.top h4{color:#e9c46a}.top .gauge{background:#2c3e52}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mini{background:var(--card);border-radius:14px;padding:14px 16px}.mini b{display:block;font-size:22px}.mini span{font-size:14px;color:var(--muted)}.grp{font-weight:700;margin:18px 0 4px;font-size:15px}.row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:6px 0;font-size:15px}.row .gauge{margin:0}.row b{text-align:right;white-space:nowrap}@media(max-width:600px){.grid3{grid-template-columns:1fr}.row{grid-template-columns:minmax(0,1fr) 3em}.row .gauge{grid-column:1/3;grid-row:2}}.dh b{white-space:nowrap;font-size:19px}
+.gauge{position:relative;height:14px;border-radius:8px;background:var(--bg);margin:10px 0 6px;overflow:hidden}.gauge i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.dim h4{margin:12px 0 2px;font-size:15px;color:var(--muted)}.dim p{margin:0}
+.pending{color:var(--muted);font-style:italic}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
+#msg{font-size:15px;color:var(--teal);font-weight:600;min-height:1.4em}
+@media(max-width:600px){.scale span{font-size:13px;min-height:52px}.hero svg{width:150px;height:150px;opacity:.5}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="120" cy="80" r="70" fill="#d62839"/><circle cx="60" cy="150" r="38" fill="#2a9d8f"/><circle cx="165" cy="165" r="18" fill="#e9c46a"/></svg>
+<p class="who">CCS Accompagnement et préparation mentale</p>
+<h1>Mon profil ennéagramme</h1>
+<p class="lead">Trente-six affirmations pour repérer votre centre préféré et votre ennéatype probable, dans votre rôle d'entraîneur. Répondez spontanément, en pensant à ce qui vous anime vraiment, pas à ce que vous aimeriez être.</p>
+<div class="info"><span>36 questions</span><span>8 minutes environ</span><span>Rien n'est envoyé : vos réponses restent sur cet écran</span></div>
+</section>
+
+<div class="bar"><p id="count">0 / 36 réponses</p><div class="track"><i id="prog"></i></div></div>
+
+<p class="lead" style="margin-top:14px">Pour chaque affirmation, dites à quel point elle vous décrit.</p>
+<div id="qs"></div>
+
+<section class="res" id="resultats">
+<h2>Votre profil ennéagramme</h2>
+<p class="lead" id="sum"></p>
+<div id="out"></div>
+<div class="actions">
+<button class="main" id="copy" type="button">Copier mes résultats</button>
+<button id="reset" type="button">Recommencer</button>
+</div>
+<p id="msg" aria-live="polite"></p>
+<p class="note">Concepts (trois centres, direction intérieure ou extérieure, neuf ennéatypes) d'après F. et P. Chabreuil, <em>Le Grand Livre de l'ennéagramme</em>, chapitre 1. Affirmations et interprétations rédigées pour cette formation. Comme le rappellent les auteurs, ce sont les motivations, et non les comportements, qui définissent un ennéatype : ce résultat est un point de départ à confirmer par la réflexion et l'échange, pas un diagnostic. L'ennéagramme n'a pas de validation scientifique solide.</p>
+</section>
+</main>
+<script>
+{
+const T={
+1:{c:"I",d:"Intérieur",o:"Bien faire, s'améliorer",f:"Être droit et travailleur",e:"L'erreur, le travail mal fait",s:"Rigueur, exigence, sens du détail : vous montrez l'exemple.",v:"La critique vient vite : pensez à valoriser autant que vous corrigez, et à accepter le « suffisamment bien ».",p:"Se crispe sur les règles, irritation contenue."},
+2:{c:"E",d:"Extérieur",o:"Aider, être utile aux autres",f:"Aimer et aider",e:"Ses propres besoins, ne pas être apprécié",s:"Attention à chacun, disponibilité, climat chaleureux dans le groupe.",v:"Ne pas vous oublier, ne pas attendre de reconnaissance en retour, oser recadrer.",p:"Se sent peu reconnu, l'émotion devient visible."},
+3:{c:"E",d:"Équilibre",o:"Réussir, être efficace",f:"Réussir, être efficace",e:"L'échec",s:"Énergie, objectifs clairs, culture du résultat : vous faites avancer le groupe.",v:"Ne pas faire passer la performance avant la personne, ni l'image avant le fond.",p:"Accélère, veut gagner à tout prix."},
+4:{c:"E",d:"Intérieur",o:"Être authentique, donner du sens",f:"Être sensible et différent",e:"La banalité",s:"Créativité, profondeur, compréhension fine des émotions de vos athlètes.",v:"Votre humeur se transmet ; attention à la comparaison et au sentiment d'être incompris.",p:"Se replie sur ses émotions."},
+5:{c:"M",d:"Extérieur",o:"Comprendre le monde",f:"Savoir et comprendre",e:"Le vide, être envahi",s:"Analyse, expertise, calme : vos choix sont réfléchis.",v:"Partager davantage, montrer vos émotions, ne pas sur-analyser au lieu d'agir.",p:"Se retire et observe, coupe la communication."},
+6:{c:"M",d:"Équilibre",o:"Être en sécurité, être loyal",f:"Être loyal, faire son devoir",e:"L'insécurité, être sans soutien",s:"Anticipation, fiabilité, sens du collectif : on peut compter sur vous.",v:"Le doute et le scénario du pire ; faites confiance à vos décisions.",p:"S'inquiète, cherche des appuis ou se braque."},
+7:{c:"M",d:"Intérieur",o:"Profiter, ouvrir des possibles",f:"Être optimiste et heureux",e:"La souffrance, l'ennui",s:"Enthousiasme, créativité, vous savez dédramatiser.",v:"La dispersion et l'évitement des moments difficiles ; tenir les routines.",p:"Fuit dans de nouveaux projets, dédramatise."},
+8:{c:"I",d:"Extérieur",o:"Être fort, faire régner la justice",f:"Être fort et juste",e:"La faiblesse",s:"Leadership, décision, vous protégez votre groupe.",v:"La dureté et le rapport de force ; laisser de la place aux autres.",p:"Durcit le ton, veut reprendre le contrôle."},
+9:{c:"I",d:"Équilibre",o:"Préserver la paix et l'harmonie",f:"Être calme et facile à vivre",e:"Le conflit",s:"Écoute, médiation, vous apaisez le groupe.",v:"Ne pas éviter les conflits nécessaires ni repousser les décisions difficiles.",p:"Se ferme, résiste en silence."}
+};
+const C={I:{n:"Instinctif",q:"Comment ?",col:"#d62839",t:"Vous privilégiez l'action et la survie : agir vite, savoir qui est responsable, faire respecter la justice. Sous tension, c'est la colère qui monte."},
+E:{n:"Émotionnel",q:"Qui ?",col:"#f4a261",t:"Vous privilégiez la relation : être apprécié, compter pour les autres, l'image que vous renvoyez. Sous tension, la question de votre place se pose."},
+M:{n:"Mental",q:"Pourquoi ?",col:"#457b9d",t:"Vous privilégiez la réflexion : comprendre, anticiper, prendre du recul avant d'agir. Sous tension, c'est l'inquiétude qui monte."}};
+const Q=[
+[1,"Je remarque tout de suite ce qui n'est pas fait correctement."],[2,"J'aime sentir que mes athlètes ont besoin de moi."],[3,"Les résultats et la performance sont ce qui me motive le plus."],
+[4,"J'ai besoin que ma façon d'entraîner me ressemble vraiment."],[5,"Avant d'agir, j'ai besoin de comprendre et d'analyser."],[6,"J'anticipe souvent ce qui pourrait mal se passer."],
+[7,"J'aime varier les exercices et essayer de nouvelles choses."],[8,"Je prends facilement les choses en main."],[9,"Je cherche avant tout à préserver un bon climat dans le groupe."],
+[1,"Une séance « à peu près » réussie ne me satisfait pas."],[2,"Je devine souvent ce dont les autres ont besoin avant qu'ils le demandent."],[3,"J'aime être reconnu(e) comme un entraîneur qui réussit."],
+[4,"Je ressens les émotions avec beaucoup d'intensité."],[5,"J'ai besoin de moments seul(e) pour recharger mes batteries."],[6,"La loyauté dans un groupe est essentielle pour moi."],
+[7,"Je vois facilement le côté positif d'une situation difficile."],[8,"Je dis les choses franchement, même si ça bouscule."],[9,"J'évite les conflits autant que possible."],
+[1,"Le respect des règles et le travail bien fait comptent beaucoup pour moi."],[2,"J'ai du mal à dire non quand on me demande de l'aide."],[3,"Je sais m'adapter pour donner la meilleure image de moi."],
+[4,"Je me sens parfois différent(e) des autres entraîneurs."],[5,"J'aime approfondir un sujet jusqu'à bien le maîtriser."],[6,"J'ai besoin d'un cadre clair et de savoir sur qui compter."],
+[7,"La routine m'ennuie vite."],[8,"Je n'aime pas qu'on décide pour moi ou qu'on me contrôle."],[9,"Je comprends facilement les points de vue de chacun."],
+[1,"Je suis souvent plus exigeant(e) avec moi-même qu'avec les autres."],[2,"Je suis touché(e) quand on ne remarque pas ce que je fais pour les autres."],[3,"Je supporte mal de ne pas atteindre un objectif."],
+[4,"Je cherche le sens profond de ce que je fais."],[5,"Je garde facilement une certaine distance avec mes émotions."],[6,"Il m'arrive de douter de mes décisions et de demander l'avis des autres."],
+[7,"J'ai souvent plein de projets en même temps."],[8,"Je défends mon groupe avec force quand il est attaqué."],[9,"Il m'arrive de remettre à plus tard une décision difficile."]
+];
+const S=["Pas du tout moi","Plutôt pas","Ni l'un ni l'autre","Plutôt moi","Tout à fait moi"];
+const ans=Array(Q.length).fill(null);
+const qs=document.getElementById('qs');
+qs.innerHTML=Q.map((q,i)=>`<div class="q" role="radiogroup" aria-labelledby="t${i}"><p id="t${i}"><span>${i+1}.</span>${q[1]}</p><div class="scale">${S.map((l,v)=>`<label><input type="radio" name="q${i}" value="${v+1}"><span>${l}</span></label>`).join('')}</div></div>`).join('');
+qs.addEventListener('change',e=>{const t=e.target;if(t.name){ans[+t.name.slice(1)]=+t.value;upd()}});
+const fmt=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const typeScore=k=>{const ix=Q.map((q,i)=>q[0]==k?i:-1).filter(i=>i>=0);return ix.reduce((s,i)=>s+ans[i],0)/ix.length};
+const pct=v=>((v-1)/4*100)+'%';
+let last=null;
+function upd(){
+ const n=ans.filter(a=>a!==null).length;
+ document.getElementById('count').textContent=`${n} / ${Q.length} réponses`;
+ document.getElementById('prog').style.width=(n/Q.length*100)+'%';
+ const out=document.getElementById('out');
+ if(n<Q.length){document.getElementById('sum').textContent=`Encore ${Q.length-n} réponse(s) : le profil s'affiche quand toutes les affirmations sont remplies.`;out.innerHTML="";last=null;return}
+ const sc={};for(let k=1;k<=9;k++)sc[k]=typeScore(k);
+ const rank=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);
+ const cs={};["I","E","M"].forEach(c=>{const ks=Object.keys(T).filter(k=>T[k].c===c);cs[c]=ks.reduce((s,k)=>s+sc[k],0)/3});
+ const ds={};["Intérieur","Extérieur","Équilibre"].forEach(d=>{const ks=Object.keys(T).filter(k=>T[k].d===d);ds[d]=ks.reduce((s,k)=>s+sc[k],0)/3});
+ const cTop=Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0],dTop=Object.keys(ds).sort((a,b)=>ds[b]-ds[a])[0];
+ const t1=rank[0],tt=T[t1],close=sc[rank[0]]-sc[rank[1]]<0.3;
+ last={sc,rank,cTop,dTop};
+ document.getElementById('sum').textContent=close?"Deux types arrivent presque à égalité : lisez les deux descriptions et demandez-vous lequel décrit vraiment ce qui vous anime.":"Voici la tendance qui ressort de vos réponses. Vérifiez-la en lisant la description : vous reconnaissez-vous dans la motivation, pas seulement dans les comportements ?";
+ const card=(k,top)=>{const t=T[k];return `<div class="dim${top?' top':''}"><div class="dh"><strong>Type ${k} · ${t.o}</strong><b>${fmt(sc[k])} / 5</b></div><div class="gauge"><i style="width:${pct(sc[k])};background:${C[t.c].col}"></i></div><h4>Ce dont vous êtes fier</h4><p>${t.f}</p><h4>Ce que vous cherchez à éviter</h4><p>${t.e}</p><h4>Votre force d'entraîneur</h4><p>${t.s}</p><h4>Votre point de vigilance</h4><p>${t.v}</p><h4>Sous pression</h4><p>${t.p}</p></div>`};
+ out.innerHTML=`<div class="grid3">
+ <div class="mini"><span>Centre préféré probable</span><b style="color:${C[cTop].col}">${C[cTop].n}</b><span>Sa question : ${C[cTop].q}</span></div>
+ <div class="mini"><span>Direction de ce centre</span><b>${dTop}</b><span>${dTop==="Équilibre"?"Entre soi et les autres":dTop==="Intérieur"?"Tourné vers soi":"Tourné vers les autres"}</span></div>
+ <div class="mini"><span>Ennéatype probable</span><b>Type ${t1}</b><span>${tt.o}</span></div></div>
+ <div class="dim"><strong style="font-size:19px">Votre centre : ${C[cTop].n}</strong><p style="margin-top:6px">${C[cTop].t}</p></div>
+ ${card(t1,true)}
+ <h2 style="margin-top:26px;font-size:24px">Les types qui vous ressemblent aussi</h2>
+ ${card(rank[1],false)}${card(rank[2],false)}
+ <h2 style="margin-top:26px;font-size:24px">Vos neuf scores</h2>
+ ${["I","E","M"].map(c=>`<p class="grp" style="color:${C[c].col}">Centre ${C[c].n.toLowerCase()} · ${fmt(cs[c])} / 5</p>`+Object.keys(T).filter(k=>T[k].c===c).map(k=>`<div class="row"><span>Type ${k} · ${T[k].o}</span><div class="gauge"><i style="width:${pct(sc[k])};background:${C[c].col}"></i></div><b>${fmt(sc[k])}</b></div>`).join('')).join('')}
+ <div class="dim" style="margin-top:18px"><strong style="font-size:19px">Et maintenant ?</strong><p style="margin-top:6px">Relisez les trois descriptions. Laquelle décrit le mieux ce qui vous pousse à agir ? Et comment ce moteur influence-t-il votre façon d'accompagner vos athlètes, surtout sous pression ?</p></div>`;
+}
+const msg=document.getElementById('msg');
+document.getElementById('copy').addEventListener('click',async()=>{
+ if(!last){msg.textContent="Terminez le questionnaire pour copier vos résultats.";return}
+ const l=last,lines=["Mon profil ennéagramme",`Centre préféré probable : ${C[l.cTop].n}`,`Direction : ${l.dTop}`,`Ennéatype probable : Type ${l.rank[0]} (${T[l.rank[0]].o})`,`Types proches : ${l.rank[1]} et ${l.rank[2]}`].concat(l.rank.map(k=>`Type ${k} : ${fmt(l.sc[k])} / 5`));
+ try{await navigator.clipboard.writeText(lines.join("\n"));msg.textContent="Résultats copiés : vous pouvez les coller dans un message ou un document."}catch(e){msg.textContent="La copie n'est pas disponible ici : notez vos résultats à la main."}
+});
+let armed=false;const rb=document.getElementById('reset');
+rb.addEventListener('click',()=>{
+ if(!armed){armed=true;rb.textContent="Confirmer : tout effacer ?";setTimeout(()=>{armed=false;rb.textContent="Recommencer"},4000);return}
+ armed=false;rb.textContent="Recommencer";ans.fill(null);qs.querySelectorAll('input').forEach(r=>r.checked=false);upd();msg.textContent="Réponses effacées.";window.scrollTo(0,0);
+});
+upd();
+}
+</script>
+</body>
+</html>
